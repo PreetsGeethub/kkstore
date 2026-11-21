@@ -1,5 +1,7 @@
 import httpx
-
+import asyncio
+import random
+from app.circuit_breaker import CircuitBreaker
 from app.config import BACKEND_URL, HTTP_TIMEOUT_SECONDS
 from app.schemas.product import (
     ProductDetails,
@@ -7,6 +9,13 @@ from app.schemas.product import (
     ProductSearchResult,
 )
 
+MAX_ATTEMPTS = 3
+BASE_DELAY = 0.5
+product_api_breaker = CircuitBreaker(
+    failure_threshold=5,
+    failure_window=30,
+    cooldown=20,
+)
 
 async def search_products(
     query: str = "",
@@ -22,11 +31,60 @@ async def search_products(
     if color:
         params["color"] = color
 
-    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
-        response = await client.get(
-            f"{BACKEND_URL}/api/v1/products",
-            params=params,
+    if not product_api_breaker.allow_request():
+        raise RuntimeError(
+            "Product service is temporarily unavailable. "
+            "Please try again shortly."
         )
+
+    async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
+        for attempt in range(MAX_ATTEMPTS):
+            try:
+                response = await client.get(
+                    f"{BACKEND_URL}/api/v1/products",
+                    params=params,
+                )
+
+                response.raise_for_status()
+                product_api_breaker.record_success()
+                break
+
+            except httpx.HTTPStatusError as exc:
+                status = exc.response.status_code
+
+                retryable = status in (429, 500, 502, 503, 504)
+
+                if not retryable:
+                    product_api_breaker.record_success()
+                    raise
+
+                if attempt == MAX_ATTEMPTS - 1:
+                    product_api_breaker.record_failure()
+                    raise
+
+                retry_after = exc.response.headers.get("Retry-After")
+
+                if status == 429 and retry_after:
+                    try:
+                        delay = min(float(retry_after), 10.0)
+                    except ValueError:
+                        delay = BASE_DELAY * (2 ** attempt)
+                        delay += random.uniform(0, 0.25)
+                else:
+                    delay = BASE_DELAY * (2 ** attempt)
+                    delay += random.uniform(0, 0.25)
+
+                await asyncio.sleep(delay)
+
+            except httpx.TransportError:
+                if attempt == MAX_ATTEMPTS - 1:
+                    product_api_breaker.record_failure()
+                    raise
+
+                delay = BASE_DELAY * (2 ** attempt)
+                delay += random.uniform(0, 0.25)
+
+                await asyncio.sleep(delay)
 
     response.raise_for_status()
     data = response.json()["data"]

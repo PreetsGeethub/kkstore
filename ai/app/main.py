@@ -124,4 +124,5 @@ async def chat(
         conversation_id=conversation_id,
         message=result["message"],
         products=result["products"],
+        pending_order=result.get("pending_order"),
     )

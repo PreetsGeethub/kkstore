@@ -1,3 +1,4 @@
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -22,3 +23,4 @@ class ChatResponse(BaseModel):
     conversation_id: str
     message: str
     products: list[ProductSearchItem] = Field(default_factory=list)
+    pending_order: dict[str, Any] | None = None

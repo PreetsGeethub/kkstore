@@ -173,6 +173,7 @@ async def run_shopping_agent(
 
     # Only collect product results generated during this turn.
     product_results = []
+    pending_order: dict | None = None
 
     llm_calls = 0
     tool_round = 0
@@ -204,6 +205,7 @@ async def run_shopping_agent(
             return {
                 "message": content,
                 "products": product_results,
+                "pending_order": pending_order,
             }
 
         # Prevent an unbounded sequence of tool rounds.
@@ -223,6 +225,7 @@ async def run_shopping_agent(
             return {
                 "message": final_message,
                 "products": product_results,
+                "pending_order": pending_order,
             }
 
         tool_round += 1
@@ -268,6 +271,14 @@ async def run_shopping_agent(
                         arguments = validated_arguments.model_dump()
 
                     result = await tool(**arguments)
+
+                    # Capture a successful pending order for the response.
+                    if (
+                        tool_name == "prepare_checkout_order"
+                        and isinstance(result, dict)
+                        and result.get("success")
+                    ):
+                        pending_order = result
 
                     # Only search tools contribute to the product list.
                     if tool_name in {
@@ -360,6 +371,7 @@ async def run_shopping_agent(
             return {
                 "message": final_message,
                 "products": product_results,
+                "pending_order": pending_order,
             }
 
         # Request the next model response.

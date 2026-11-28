@@ -16,6 +16,7 @@ from app.tools.orders import get_my_orders
 from app.tools.products import search_products, get_product_details
 from app.tools.semantic_products import semantic_product_search
 from app.tools.knowledge_tool import knowledge_search
+from app.tools.cart import add_to_cart, get_cart, prepare_checkout_order
 
 from app.schemas.product import (
     ToolError,
@@ -24,6 +25,7 @@ from app.schemas.product import (
     SemanticProductSearchRequest,
 )
 from app.schemas.knowledge import KnowledgeSearchRequest
+from app.schemas.cart import AddToCartRequest, PrepareCheckoutRequest
 
 
 logger = logging.getLogger(__name__)
@@ -99,6 +101,18 @@ async def run_shopping_agent(
         ),
         "semantic_product_search": semantic_product_search,
         "knowledge_search": knowledge_search,
+        "add_to_cart": partial(
+            add_to_cart,
+            access_token=access_token,
+        ),
+        "get_cart": partial(
+            get_cart,
+            access_token=access_token,
+        ),
+        "prepare_checkout_order": partial(
+            prepare_checkout_order,
+            access_token=access_token,
+        ),
     }
 
     tool_schemas = {
@@ -106,6 +120,8 @@ async def run_shopping_agent(
         "get_product_details": ProductDetailsRequest,
         "semantic_product_search": SemanticProductSearchRequest,
         "knowledge_search": KnowledgeSearchRequest,
+        "add_to_cart": AddToCartRequest,
+        "prepare_checkout_order": PrepareCheckoutRequest,
     }
 
     system_message = {

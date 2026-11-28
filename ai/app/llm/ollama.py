@@ -11,6 +11,11 @@ from app.tools.knowledge_tool import (
 from app.tools.order_tool import (
     get_my_orders_tool,
 )
+from app.tools.cart_tool import (
+    add_to_cart_tool,
+    get_cart_tool,
+    prepare_checkout_tool,
+)
 
 
 def get_ollama_tools():
@@ -53,6 +58,30 @@ def get_ollama_tools():
                 "name": knowledge_search_tool["name"],
                 "description": knowledge_search_tool["description"],
                 "parameters": knowledge_search_tool["parameters"],
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": add_to_cart_tool["name"],
+                "description": add_to_cart_tool["description"],
+                "parameters": add_to_cart_tool["parameters"],
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": get_cart_tool["name"],
+                "description": get_cart_tool["description"],
+                "parameters": get_cart_tool["parameters"],
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": prepare_checkout_tool["name"],
+                "description": prepare_checkout_tool["description"],
+                "parameters": prepare_checkout_tool["parameters"],
             },
         },
     ]

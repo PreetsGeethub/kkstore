@@ -275,7 +275,7 @@ export const getProductById = async (id) => {
     return product;
 }
 
-export const updateProduct = async (data, id) => {
+export const updateProduct = async (id, data) => {
     const product = await prisma.product.findUnique({
         where: { id },
     });

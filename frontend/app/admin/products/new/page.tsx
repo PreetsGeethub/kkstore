@@ -108,7 +108,7 @@ export default function NewProductPage() {
     try {
       await createProduct(payload);
       showToast({ variant: "success", title: "Product created", description: form.name });
-      router.push("/admin/products/new");
+      router.push("/admin/products");
       // Reset form
       setForm({
         name: "",

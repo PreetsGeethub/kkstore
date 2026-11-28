@@ -2,9 +2,9 @@
 export default function AnnouncementBar() {
   const messages = [
     "Free Shipping on ₹499+",
-    "COD Available",
     "Easy Returns",
     "Secure Payments",
+    "UPI · Cards · Net Banking",
   ];
 
   return (

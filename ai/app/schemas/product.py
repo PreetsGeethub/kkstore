@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class ProductVariant(BaseModel):
+    id: str
     color: str
     size: str
     price: float

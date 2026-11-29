@@ -3,7 +3,8 @@ add_to_cart_tool = {
     "description": (
         "Adds a product variant to the authenticated customer's cart. "
         "Use this when the customer asks to add, buy, or put a product in "
-        "their cart. Requires a valid variant ID from a previous product search."
+        "their cart. Requires a valid variant ID — call get_product_details "
+        "first to obtain the variant id from the product's variants list."
     ),
     "parameters": {
         "type": "object",

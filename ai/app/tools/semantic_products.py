@@ -107,6 +107,8 @@ async def semantic_product_search(
     results = []
     for item in hydrated:
         product = item["product"]
+        if not product.get("status", True):
+            continue
         variants = product.get("variants") or []
         if not variants:
             continue

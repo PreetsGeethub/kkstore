@@ -13,7 +13,7 @@ async def search_products(
     max_price: float | None = None,
     color: str | None = None,
 ):
-    params = {}
+    params = {"status": "active"}
 
     if query:
         params["search"] = query
@@ -67,6 +67,7 @@ async def get_product_details(product_id: str):
         category=data["category"]["name"],
         variants=[
             {
+                "id": variant["id"],
                 "color": variant["color"],
                 "size": variant["size"],
                 "price": variant["price"],
